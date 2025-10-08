@@ -20,6 +20,7 @@ import Constants from "expo-constants";
 const API_KEY = Constants.expoConfig.extra.API_KEY;
 const BASE_URL = "https://cis.kku.ac.th";
 const DEFAULT_AVATAR = "https://www.w3schools.com/howto/img_avatar.png";
+import Theme from './styles/theme';
 
 export default function StatusScreen({ user }) {
   const [token, setToken] = useState(null);
@@ -266,15 +267,15 @@ useFocusEffect(
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#1877f2" />
-        <Text style={{ marginTop: 8, color: "#555" }}>Loading posts...</Text>
+        <ActivityIndicator size="large" color={Theme.colors.primary} />
+        <Text style={{ marginTop: 8, color: Theme.colors.muted }}>Loading posts...</Text>
       </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>News Feed</Text>
+    <SafeAreaView style={[styles.container, { backgroundColor: Theme.colors.background }]}>
+  <Text style={[styles.title, { color: Theme.colors.primary }]}>FEED</Text>
 
       <FlatList
         style={{ marginTop: 16 }}
@@ -284,7 +285,7 @@ useFocusEffect(
           const likeCount = item.like ? item.like.length : 0;
 
           return (
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: Theme.colors.card }] }>
               {/* Header */}
               <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 6 }}>
                 <Image
@@ -311,16 +312,16 @@ useFocusEffect(
                   <Ionicons
                     name={item.hasLiked ? "heart" : "heart-outline"}
                     size={20}
-                    color={item.hasLiked ? "red" : "#555"}
+                    color={item.hasLiked ? Theme.colors.danger : Theme.colors.muted}
                   />
-                  <Text style={{ marginLeft: 4, color: "#555" }}>
+                  <Text style={{ marginLeft: 6, color: Theme.colors.muted }}>
                     {likeCount} {likeCount === 1 ? "like" : "likes"}
                   </Text>
                 </TouchableOpacity>
 
                 {item.createdBy?._id === user._id && (
                   <TouchableOpacity onPress={() => deletePost(item._id)}>
-                    <Ionicons name="trash" size={20} color="red" />
+                    <Ionicons name="trash" size={20} color={Theme.colors.danger} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -330,8 +331,8 @@ useFocusEffect(
                 <View key={c._id} style={styles.comment}>
                   <Image source={{ uri: c.createdBy?.image || DEFAULT_AVATAR }} style={styles.commentAvatar} />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.commentAuthor}>{c.createdBy?.email || "User"}</Text>
-                    <Text style={styles.commentContent}>{c.content}</Text>
+                    <Text style={[styles.commentAuthor, { color: Theme.colors.text }]}>{c.createdBy?.email || "User"}</Text>
+                    <Text style={[styles.commentContent, { color: Theme.colors.text }]}>{c.content}</Text>
                   </View>
                 </View>
               ))}
@@ -339,14 +340,17 @@ useFocusEffect(
               {/* Add Comment */}
               <View style={styles.commentInputContainer}>
                 <TextInput
-                  style={styles.commentInput}
+                  style={[styles.commentInput, { backgroundColor: '#f8fafc' }]}
                   placeholder="Write a comment..."
+                  placeholderTextColor={Theme.colors.muted}
                   value={commentInputs[item._id] || ""}
                   onChangeText={(text) =>
                     setCommentInputs({ ...commentInputs, [item._id]: text })
                   }
                 />
-                <Button title="Send" onPress={() => addComment(item._id)} />
+                <TouchableOpacity style={styles.sendBtn} onPress={() => addComment(item._id)}>
+                  <Text style={{ color: Theme.colors.white }}>Send</Text>
+                </TouchableOpacity>
               </View>
             </View>
           );
@@ -357,28 +361,32 @@ useFocusEffect(
       <TouchableOpacity
         style={styles.fab}
         onPress={() => setModalVisible(true)}
+        accessibilityLabel="Add post"
       >
-        <Ionicons name="add" size={30} color="#fff" />
+        <Ionicons name="add" size={28} color={Theme.colors.white} />
       </TouchableOpacity>
 
       {/* Modal */}
       <Modal visible={modalVisible} animationType="slide" transparent={true}>
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
-            <Text style={{ fontWeight: "600", marginBottom: 8 }}>New Post</Text>
+            <Text style={{ fontWeight: "600", marginBottom: 8, color: Theme.colors.text }}>New Post</Text>
             <TextInput
-              style={styles.commentInput}
+              style={[styles.commentInput, { minHeight: 100, backgroundColor: '#f8fafc' }]}
               placeholder="Write your post..."
+              placeholderTextColor={Theme.colors.muted}
               multiline
               value={status}
               onChangeText={setStatus}
             />
-            <Button title="Post" onPress={handlePost} />
-            <Button
-              title="Cancel"
-              color="red"
-              onPress={() => setModalVisible(false)}
-            />
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+              <TouchableOpacity style={[styles.modalBtn, { backgroundColor: Theme.colors.primary }]} onPress={handlePost}>
+                <Text style={{ color: Theme.colors.white }}>Post</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.modalBtn, { backgroundColor: Theme.colors.danger }]} onPress={() => setModalVisible(false)}>
+                <Text style={{ color: Theme.colors.white }}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
@@ -387,37 +395,39 @@ useFocusEffect(
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f0f2f5", padding: 10 },
-  title: { fontSize: 24, fontWeight: "700", textAlign: "center", marginVertical: 10, color: "#1877f2" },
-  avatar: { width: 40, height: 40, borderRadius: 20, marginRight: 8 },
-  card: { backgroundColor: "#fff", borderRadius: 12, padding: 12, marginBottom: 8 },
-  author: { fontWeight: "600", fontSize: 14, color: "#333" },
-  time: { fontSize: 11, color: "#555" },
-  content: { fontSize: 14, color: "#111", marginVertical: 6 },
+  container: { flex: 1, backgroundColor: Theme.colors.background, padding: Theme.spacing.page },
+  title: { fontSize: 20, fontWeight: "700", textAlign: "center", marginVertical: 10 },
+  avatar: { width: 44, height: 44, borderRadius: 22, marginRight: 10 },
+  card: { backgroundColor: Theme.colors.card, borderRadius: 12, padding: 14, marginBottom: 12, shadowColor: '#000', shadowOpacity: 0.04, shadowOffset: { width: 0, height: 4 }, shadowRadius: 8, elevation: 2 },
+  author: { fontWeight: "600", fontSize: 14, color: Theme.colors.text },
+  time: { fontSize: 11, color: Theme.colors.muted },
+  content: { fontSize: 14, color: Theme.colors.text, marginVertical: 8 },
   cardActions: { flexDirection: "row", alignItems: "center", marginTop: 6 },
-  comment: { flexDirection: "row", alignItems: "flex-start", marginTop: 6 },
-  commentAvatar: { width: 24, height: 24, borderRadius: 12, marginRight: 6 },
-  commentAuthor: { fontWeight: "600", fontSize: 12, color: "#222" },
-  commentContent: { fontSize: 12, color: "#333" },
-  commentInputContainer: { flexDirection: "row", alignItems: "center", marginTop: 6 },
-  commentInput: { flex: 1, borderWidth: 1, borderColor: "#ccc", borderRadius: 20, padding: 6, marginRight: 6, backgroundColor: "#f0f2f5", fontSize: 12 },
+  comment: { flexDirection: "row", alignItems: "flex-start", marginTop: 8 },
+  commentAvatar: { width: 28, height: 28, borderRadius: 14, marginRight: 8 },
+  commentAuthor: { fontWeight: "600", fontSize: 12, color: Theme.colors.text },
+  commentContent: { fontSize: 12, color: Theme.colors.text },
+  commentInputContainer: { flexDirection: "row", alignItems: "center", marginTop: 8 },
+  commentInput: { flex: 1, borderWidth: 1, borderColor: "#e6edf3", borderRadius: 20, padding: 8, marginRight: 8, backgroundColor: "#f8fafc", fontSize: 12 },
+  sendBtn: { backgroundColor: Theme.colors.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18 },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  modalContainer: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0,0,0,0.5)" },
-  modalContent: { width: "90%", backgroundColor: "#fff", padding: 16, borderRadius: 12 },
+  modalContainer: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0,0,0,0.45)" },
+  modalContent: { width: "92%", backgroundColor: Theme.colors.card, padding: 16, borderRadius: 12 },
+  modalBtn: { flex: 1, padding: 12, borderRadius: 8, alignItems: 'center', marginHorizontal: 6 },
   fab: {
     position: "absolute",
-    bottom: 30,
-    right: 30,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: "#1877f2",
+    bottom: 26,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: Theme.colors.primary,
     justifyContent: "center",
     alignItems: "center",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 6,
   },
 });

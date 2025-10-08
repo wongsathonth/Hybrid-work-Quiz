@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage'; // <-- ติดตั้งแพ็กเกจนี้
+import Theme from './styles/theme';
 
 const API_KEY = Constants.expoConfig.extra.API_KEY;
 
@@ -32,7 +33,7 @@ export default function LoginScreen({ onLogin }) {
         // ส่งข้อมูลไปหน้าโปรไฟล์
         onLogin(result.data);
       } else {
-        setError('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+        setError('อีเมลหรือรหัสผ่านไม่ถูกต้อง');        
       }
     } catch (e) {
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
@@ -41,55 +42,67 @@ export default function LoginScreen({ onLogin }) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>เข้าสู่ระบบ</Text>
+    <View style={[styles.container, { backgroundColor: Theme.colors.background }]}> 
+      <View style={styles.card}>
+        <Text style={[styles.title, { color: Theme.colors.primary }]}>เข้าสู่ระบบ</Text>
 
-      <TextInput
-        placeholder="อีเมล"
-        placeholderTextColor="#999"
-        value={email}
-        onChangeText={setEmail}
-        style={styles.input}
-        autoCapitalize="none"
-        keyboardType="email-address"
-      />
+        <TextInput
+          placeholder="อีเมล"
+          placeholderTextColor="#9aa4b2"
+          value={email}
+          onChangeText={setEmail}
+          style={styles.input}
+          autoCapitalize="none"
+          keyboardType="email-address"
+        />
 
-      <TextInput
-        placeholder="รหัสผ่าน"
-        placeholderTextColor="#999"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        style={styles.input}
-      />
+        <TextInput
+          placeholder="รหัสผ่าน"
+          placeholderTextColor="#9aa4b2"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          style={styles.input}
+        />
 
-      <TouchableOpacity
-        style={[styles.button, loading && { opacity: 0.7 }]}
-        onPress={handleLogin}
-        disabled={loading}
-      >
-        <Text style={styles.buttonText}>{loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}</Text>
-      </TouchableOpacity>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+        <TouchableOpacity
+          style={[styles.button, loading && { opacity: 0.8 }]}
+          onPress={handleLogin}
+          disabled={loading}
+        >
+          <Text style={styles.buttonText}>{loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#f9f9f9' },
-  title: { fontSize: 28, fontWeight: 'bold', marginBottom: 32, textAlign: 'center', color: '#007AFF' },
-  input: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 16,
-    fontSize: 16,
-    color: '#333',
+  container: { flex: 1, justifyContent: 'center', padding: Theme.spacing.page },
+  card: {
+    backgroundColor: Theme.colors.card,
+    padding: Theme.layout?.cardPadding || 16,
+    borderRadius: Theme.layout?.borderRadius || 12,
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
+    elevation: 2,
   },
-  button: { backgroundColor: '#007AFF', borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
-  buttonText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
-  error: { color: 'red', marginTop: 16, textAlign: 'center' },
+  title: { fontSize: 22, fontWeight: '700', marginBottom: 20, textAlign: 'center' },
+  input: {
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e6edf3',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+    fontSize: 16,
+    color: Theme.colors.text,
+  },
+  button: { backgroundColor: Theme.colors.primary, borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
+  buttonText: { color: Theme.colors.white, fontSize: 16, fontWeight: '700' },
+  error: { color: Theme.colors.danger, marginTop: 8, textAlign: 'center' },
 });
